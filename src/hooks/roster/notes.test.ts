@@ -27,3 +27,7 @@ test.each([['E2,F#2'], ['E2,F#2,G3'], ['E2-F2']])('rejects less than 2 intervals
     'At least two valid intervals are required!'
   );
 });
+
+test('counts intervals in both directions', () => {
+  expect(parseNotesInput('E2,F#2', { semitones: [2], direction: 'Both' })).toEqual(['E2', 'F#2']);
+});

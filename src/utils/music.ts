@@ -61,15 +61,32 @@ export enum IntervalState {
   To,
 }
 
-export function enumerateIntervals(notes: string[], semitones: number[]): Pair[] {
+export type IntervalDirection = 'Up' | 'Down' | 'Both';
+
+export function enumerateIntervals(
+  notes: string[],
+  semitones: number[],
+  direction: IntervalDirection = 'Up'
+): Pair[] {
   return notes.flatMap((from) => {
     return notes
       .map((to) => ({ from, to }))
       .filter((pair) => {
         const ss = tonalInterval(pair).semitones;
-        return semitones.includes(ss);
+        return matchesDirection(ss, direction) && semitones.includes(Math.abs(ss));
       });
   });
+}
+
+function matchesDirection(semitones: number, direction: IntervalDirection): boolean {
+  switch (direction) {
+    case 'Up':
+      return semitones > 0;
+    case 'Down':
+      return semitones < 0;
+    case 'Both':
+      return semitones !== 0;
+  }
 }
 
 function tonalInterval({ from, to }: Pair): IntervalType {
@@ -78,7 +95,8 @@ function tonalInterval({ from, to }: Pair): IntervalType {
 
 export function toInterval(pair: Pair): string {
   const interval = tonalInterval(pair);
-  return `${interval.q}${interval.num}`;
+  const sign = interval.dir === -1 ? '−' : '+';
+  return `${sign}${interval.q}${Math.abs(interval.num)}`;
 }
 
 const fixedDoMapping: { [key: string]: string } = {

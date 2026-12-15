@@ -1,9 +1,11 @@
+import { useLocalStorage } from '@mantine/hooks';
 import { useMemo } from 'react';
 
 import { randomInt } from '@/utils/math';
 import {
   enumerateIntervals,
   getAlteration,
+  IntervalDirection,
   isAltered,
   isSameNote,
   Pair,
@@ -23,6 +25,17 @@ export function useSemitonesInput(): [string, (input: string) => void] {
   return [input, setInput];
 }
 
+export function useIntervalDirection(): [
+  IntervalDirection,
+  (direction: IntervalDirection) => void,
+] {
+  const [direction, setDirection] = useLocalStorage<IntervalDirection>({
+    key: 'interval-direction',
+    defaultValue: 'Up',
+  });
+  return [direction, setDirection];
+}
+
 export function parseSemitonesInput(input: string): Roster<number> | string {
   return parseInput(input, fromInput);
 }
@@ -32,7 +45,8 @@ const emptyInterval = { from: '', to: '' };
 export function randomIntervalFromRoster(
   notesRoster?: Roster<string> | null,
   semitones?: number[] | null,
-  previous?: Pair
+  previous?: Pair,
+  direction: IntervalDirection = 'Up'
 ): Pair {
   if (!notesRoster || !semitones) {
     return emptyInterval;
@@ -40,7 +54,7 @@ export function randomIntervalFromRoster(
   const alteration =
     previous && isAltered(previous.to) ? getAlteration(previous.to) : randomAlteration();
   const notes = noteRosterAsArray(notesRoster, { alteration });
-  const intervals = enumerateIntervals(notes, semitones);
+  const intervals = enumerateIntervals(notes, semitones, direction);
   if (intervals.length === 0) {
     return emptyInterval;
   }

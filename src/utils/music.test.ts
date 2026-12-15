@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { enumerateIntervals, frequencyDiff, nextNote } from './music';
+import { enumerateIntervals, frequencyDiff, nextNote, toInterval } from './music';
 
 const defaultSemitones = range(1, 12);
 
@@ -47,6 +47,36 @@ test('enumerate intervals limiting by semitones', () => {
   ];
   expect(actual).toHaveLength(expected.length);
   expect(actual).toEqual(expect.arrayContaining(expected));
+});
+
+test('enumerate descending intervals', () => {
+  const actual = enumerateIntervals(['E2', 'B2', 'F#3'], [7], 'Down');
+  const expected = [
+    { from: 'B2', to: 'E2' },
+    { from: 'F#3', to: 'B2' },
+  ];
+  expect(actual).toHaveLength(expected.length);
+  expect(actual).toEqual(expect.arrayContaining(expected));
+});
+
+test('enumerate intervals in both directions', () => {
+  const actual = enumerateIntervals(['E2', 'B2'], [7], 'Both');
+  const expected = [
+    { from: 'E2', to: 'B2' },
+    { from: 'B2', to: 'E2' },
+  ];
+  expect(actual).toHaveLength(expected.length);
+  expect(actual).toEqual(expect.arrayContaining(expected));
+});
+
+test.each([
+  ['D3', 'G3', '+P4'],
+  ['G3', 'D3', '−P4'],
+  ['G2', 'D3', '+P5'],
+  ['E2', 'F2', '+m2'],
+  ['C4', 'C3', '−P8'],
+])('format interval %s -> %s as %s', (from, to, expected) => {
+  expect(toInterval({ from, to })).toBe(expected);
 });
 
 function range(start: number, end: number) {

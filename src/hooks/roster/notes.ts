@@ -6,6 +6,7 @@ import {
   getAlteration,
   getFrequency,
   getMidi,
+  IntervalDirection,
   isAltered,
   isSameNote,
   randomAlteration,
@@ -23,7 +24,7 @@ export function useNotesInput(): [string, (input: string) => void] {
   return [input, setInput];
 }
 
-type InputChecks = { semitones?: number[] | null };
+type InputChecks = { semitones?: number[] | null; direction?: IntervalDirection };
 
 export function parseNotesInput(input: string, checks: InputChecks = {}): Roster<string> | string {
   return parseInput(
@@ -119,7 +120,7 @@ function validateIntervals(roster: Roster<string>, checks: InputChecks): string 
   if (!checks.semitones) {
     return '';
   }
-  const intervals = enumerateIntervals(rosterAsArray(roster), checks.semitones);
+  const intervals = enumerateIntervals(rosterAsArray(roster), checks.semitones, checks.direction);
   if (intervals.length < 2) {
     return 'At least two valid intervals are required!';
   }
