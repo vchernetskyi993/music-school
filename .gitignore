@@ -59,6 +59,8 @@ web_modules/
 
 # Playwright CLI artifacts
 .playwright-cli/
+test-results/
+playwright-report/
 
 # Microbundle cache
 .rpt2_cache/

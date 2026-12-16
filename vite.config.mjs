@@ -2,6 +2,7 @@ import * as child from 'child_process';
 
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { configDefaults } from 'vitest/config';
 
 const commitHash = child.execSync('git rev-parse --short HEAD').toString();
 
@@ -16,6 +17,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './vitest.setup.mjs',
     isolate: false,
+    exclude: [...configDefaults.exclude, 'e2e/**'],
   },
   define: {
     __COMMIT_HASH__: JSON.stringify(commitHash),
