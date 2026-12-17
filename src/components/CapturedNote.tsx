@@ -6,13 +6,10 @@ import { identity } from 'rxjs';
 import { useSound } from '@/hooks/pitch';
 import { firstNoteFromRoster, useNoteRoster } from '@/hooks/roster/notes';
 import { useSettings } from '@/hooks/settings';
-import { trimDecimal } from '@/utils/math';
 import {
-  Alteration,
+  captureAlteration,
   frequencyDiff,
-  getAlteration,
-  getFrequency,
-  isAltered,
+  frequencyHint,
   nextNote,
   noteFromFrequency,
   toFixedDo,
@@ -36,15 +33,8 @@ export function CapturedNote({
   const roster = useNoteRoster();
   const from = firstNoteFromRoster(roster) || 'E2';
   const sound = useSound({ step: frequencyDiff(from, nextNote(from)), pause });
-  const alteration =
-    expectedNote && isAltered(expectedNote)
-      ? getAlteration(expectedNote)
-      : previousNote && isAltered(previousNote)
-        ? getAlteration(previousNote)
-        : Alteration.Sharp;
-  const note = sound ? noteFromFrequency(sound, alteration) : '';
-  const expectedFreq = expectedNote && getFrequency(expectedNote);
-  const diff = expectedFreq && sound && trimDecimal(sound - expectedFreq);
+  const note = sound ? noteFromFrequency(sound, captureAlteration(expectedNote, previousNote)) : '';
+  const hint = settings.hint ? frequencyHint(sound, expectedNote) : '';
   const wakeLock = useWakeLock({ reacquireOnPageVisible: true });
   useEffect(() => {
     void wakeLock.request();
@@ -57,7 +47,7 @@ export function CapturedNote({
     <Stack gap="xs" align="center">
       {note && (
         <Text c="blue" ta="center" size="xl">
-          {mapNote(note)} {settings.hint && diff && (diff < 0 ? '' : '+') + diff}
+          {mapNote(note)} {hint}
         </Text>
       )}
       {sound && showFrequency && (

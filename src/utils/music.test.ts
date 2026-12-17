@@ -1,6 +1,14 @@
 import { expect, test } from 'vitest';
 
-import { enumerateIntervals, frequencyDiff, nextNote, toInterval } from './music';
+import {
+  Alteration,
+  captureAlteration,
+  enumerateIntervals,
+  frequencyDiff,
+  frequencyHint,
+  nextNote,
+  toInterval,
+} from './music';
 
 const defaultSemitones = range(1, 12);
 
@@ -82,3 +90,25 @@ test.each([
 function range(start: number, end: number) {
   return [...Array(1 + end - start).keys()].map((v) => start + v);
 }
+
+test.each([
+  ['Db4', 'C#4', Alteration.Flat],
+  ['C4', 'C#4', Alteration.Sharp],
+  ['C4', 'Eb4', Alteration.Flat],
+  [undefined, 'Eb4', Alteration.Flat],
+  ['C4', 'D4', Alteration.Sharp],
+  [undefined, undefined, Alteration.Sharp],
+])('capture alteration for expected %s after %s', (expected, previous, alteration) => {
+  expect(captureAlteration(expected, previous)).toBe(alteration);
+});
+
+test.each([
+  [442.5, 'A4', '+2.5'],
+  [437.123, 'A4', '-2.88'],
+  [440, 'A4', ''],
+  [null, 'A4', ''],
+  [440, undefined, ''],
+  [440, '', ''],
+])('frequency hint for %s Hz against %s', (frequency, expected, hint) => {
+  expect(frequencyHint(frequency, expected)).toBe(hint);
+});

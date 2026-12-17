@@ -1,5 +1,7 @@
 import { Interval, IntervalType, Range, Note as TonalNote } from 'tonal';
 
+import { trimDecimal } from './math';
+
 export enum Alteration {
   Flat = 0,
   Sharp,
@@ -33,6 +35,22 @@ export function getAlteration(note: string): Alteration {
 
 export function isAltered(note: string): boolean {
   return getAlteration(note) !== Alteration.None;
+}
+
+/** Spelling for a captured note: follows the expected note, then the previous one, else sharps. */
+export function captureAlteration(expectedNote?: string, previousNote?: string): Alteration {
+  const reference = [expectedNote, previousNote].find((note) => note && isAltered(note));
+  return reference ? getAlteration(reference) : Alteration.Sharp;
+}
+
+/** Signed deviation of a captured frequency from the expected note (e.g. '+1.5'), or '' when there's none. */
+export function frequencyHint(frequency: number | null, expectedNote?: string): string {
+  const expected = expectedNote && getFrequency(expectedNote);
+  const diff = frequency && expected ? trimDecimal(frequency - expected) : 0;
+  if (diff === 0) {
+    return '';
+  }
+  return diff < 0 ? `${diff}` : `+${diff}`;
 }
 
 export function randomAlteration(): Alteration {
