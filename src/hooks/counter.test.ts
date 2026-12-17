@@ -1,59 +1,29 @@
-import { act, renderHook } from '@testing-library/react';
 import { expect, test } from 'vitest';
 
-import { useCounter } from './counter';
+import { CounterAction, counterReducer, initialCounter } from './counter';
+
+const run = (...actions: CounterAction[]) => actions.reduce(counterReducer, initialCounter);
 
 test('initializes counter correctly', () => {
-  const { result: counter } = renderHook(() => useCounter());
-
-  expect(counter.current.paused).toBe(true);
-  expect(counter.current.count).toBe(0);
+  expect(initialCounter).toEqual({ count: 0, paused: true });
 });
 
 test('increments counter', () => {
-  const { result: counter } = renderHook(() => useCounter());
-
-  act(() => counter.current.start());
-  act(() => counter.current.increment());
-
-  expect(counter.current.count).toBe(1);
+  expect(run('start', 'increment').count).toBe(1);
 });
 
 test('does not increment counter when paused', () => {
-  const { result: counter } = renderHook(() => useCounter());
-
-  act(() => counter.current.increment());
-
-  expect(counter.current.count).toBe(0);
+  expect(run('increment').count).toBe(0);
 });
 
 test('resets counter', () => {
-  const { result: counter } = renderHook(() => useCounter());
-
-  act(() => counter.current.start());
-  act(() => counter.current.increment());
-  act(() => counter.current.reset());
-
-  expect(counter.current.count).toBe(0);
+  expect(run('start', 'increment', 'reset').count).toBe(0);
 });
 
 test('pauses counter with stored state', () => {
-  const { result: counter } = renderHook(() => useCounter());
-
-  act(() => counter.current.start());
-  act(() => counter.current.increment());
-  act(() => counter.current.pause());
-
-  expect(counter.current.count).toBe(1);
+  expect(run('start', 'increment', 'pause')).toEqual({ count: 1, paused: true });
 });
 
 test('resets counter when paused', () => {
-  const { result: counter } = renderHook(() => useCounter());
-
-  act(() => counter.current.start());
-  act(() => counter.current.increment());
-  act(() => counter.current.pause());
-  act(() => counter.current.reset());
-
-  expect(counter.current.count).toBe(0);
+  expect(run('start', 'increment', 'pause', 'reset')).toEqual({ count: 0, paused: true });
 });

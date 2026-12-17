@@ -2,9 +2,11 @@
 
 ## Testing Strategy
 
-Prefer pure functional tests for deterministic behavior, following the existing utility test style in `src/utils/*.test.ts` and `src/hooks/*.test.ts`.
+Prefer pure functional unit tests for deterministic behavior, following the existing utility test style in `src/utils/*.test.ts` and `src/hooks/*.test.ts`. For UI/library integration, keep component code thin and put app-specific decisions in testable pure functions.
 
-Do not add mock-based tests for behavior that can be covered by extracting pure utilities. For UI/library integration, keep component code thin and put app-specific decisions in testable pure functions.
+Anything that can't be covered by pure unit tests (rendering, browser APIs, audio, routing, user interaction) goes to Playwright e2e tests in `e2e/`, run against the real app in Chrome.
+
+No mocking: do not mock modules, components, or hooks, and do not add jsdom component tests. The only allowed fakes are at the browser boundary in e2e: the fake microphone (`e2e/fake-mic`), seeded `localStorage`, and stubbed external network requests (`page.route`).
 
 ## UI Target
 
@@ -14,4 +16,3 @@ Treat mobile as the primary target for app views. Keep controls and rendered lea
 
 Use `npm run verify` as the final verification command.
 
-Do not run `prettier`, `lint`, `typecheck`, or `vitest` one by one as final checks. Narrower commands may be used only to diagnose a failing `npm run verify`, then rerun `npm run verify` after fixes.

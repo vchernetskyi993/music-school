@@ -13,9 +13,6 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
-    globals: true,
-    environment: 'jsdom',
-    setupFiles: './vitest.setup.mjs',
     isolate: false,
     exclude: [...configDefaults.exclude, 'e2e/**'],
   },
