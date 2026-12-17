@@ -112,6 +112,9 @@ function cropSvgToNotation(element: HTMLDivElement, stave: Stave, note: StaveNot
   const width = Math.ceil(svgBounds.x + svgBounds.width);
   const height = bottom - top;
 
+  // VexFlow sets unitless inline width/height; Chromium honours them over the attributes below.
+  svg.style.removeProperty('width');
+  svg.style.removeProperty('height');
   svg.setAttribute('viewBox', `0 ${top} ${width} ${height}`);
   svg.setAttribute('width', String(width));
   svg.setAttribute('height', String(height));
