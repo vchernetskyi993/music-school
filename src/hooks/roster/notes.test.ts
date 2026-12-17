@@ -2,6 +2,25 @@ import { expect, test } from 'vitest';
 
 import { parseNotesInput } from './notes';
 
+test.each([
+  ['C#4,Db5', ['C#4', 'Db5']],
+  ['Bb2-Eb3', [{ from: 'Bb2', to: 'Eb3' }]],
+  ['E2,G2,A2-C3', ['E2', 'G2', { from: 'A2', to: 'C3' }]],
+])('parses %j', (input, roster) => {
+  expect(parseNotesInput(input)).toEqual(roster);
+});
+
+test.each([
+  ['C4, D4', ['C4', 'D4']],
+  ['C4 ,D4', ['C4', 'D4']],
+  [' C4,D4 ', ['C4', 'D4']],
+  ['C4\t,\tD4', ['C4', 'D4']],
+  ['C4 - E4', [{ from: 'C4', to: 'E4' }]],
+  [' C4-E4 , G4 ', [{ from: 'C4', to: 'E4' }, 'G4']],
+])('ignores whitespace in %j', (input, roster) => {
+  expect(parseNotesInput(input)).toEqual(roster);
+});
+
 test('rejects ranges above the supported playback range', () => {
   expect(parseNotesInput('E2-E12')).toBe("Unsupported note 'E12'");
 });

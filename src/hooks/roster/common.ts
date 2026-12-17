@@ -19,7 +19,8 @@ export function parseInput<T>(
   fromInput: FromInput<T>,
   validate: ValidateRoster<T> = () => null
 ): Roster<T> | string {
-  const parsed = input.split(',').map((element) => {
+  const parsed = input.split(',').map((untrimmed) => {
+    const element = untrimmed.trim();
     const regex = /(.+?)\s*-\s*(.+)/g;
     const matches = [...element.matchAll(regex)];
     if (matches.length === 0) {

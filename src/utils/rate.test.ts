@@ -1,3 +1,4 @@
+import fc from 'fast-check';
 import { expect, test } from 'vitest';
 
 import { calculateCountPerMinute, formatCountPerMinute } from './rate';
@@ -47,5 +48,28 @@ test('rejects invalid durations', () => {
   );
   expect(() => calculateCountPerMinute(1, Number.POSITIVE_INFINITY)).toThrow(
     'Duration must be an integer number of seconds'
+  );
+});
+
+const count = fc.nat({ max: 1000 });
+const seconds = fc.integer({ min: 1, max: 100_000 });
+
+test('scaling count and duration by the same factor keeps the rate', () => {
+  fc.assert(
+    fc.property(count, seconds, fc.integer({ min: 1, max: 1000 }), (count, seconds, factor) => {
+      expect(calculateCountPerMinute(count * factor, seconds * factor)).toBe(
+        calculateCountPerMinute(count, seconds)
+      );
+    })
+  );
+});
+
+test('more answers in the same time never lower the rate', () => {
+  fc.assert(
+    fc.property(count, fc.nat({ max: 1000 }), seconds, (count, extra, seconds) => {
+      expect(calculateCountPerMinute(count + extra, seconds)).toBeGreaterThanOrEqual(
+        calculateCountPerMinute(count, seconds)
+      );
+    })
   );
 });

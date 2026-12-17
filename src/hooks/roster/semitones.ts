@@ -107,10 +107,10 @@ function parseRange(range: Range<string>): Range<number> | Error {
 }
 
 function parseSemitone(semitone: string): number | Error {
-  const parsed = parseInt(semitone, 10);
-  if (isNaN(parsed)) {
+  if (!/^-?\d+$/.test(semitone)) {
     return new Error(`Invalid semitone '${semitone}'`);
   }
+  const parsed = Number(semitone);
   if (parsed < 1) {
     return new Error('Only positive semitones are supported!');
   }
