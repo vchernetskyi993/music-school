@@ -10,22 +10,11 @@ There are dozens of applications that provide visual learning of notes, interval
 
 ## Development
 
-### Build and Deploy
-
 - `dev` – start development server
 - `build` – build production version of the app
 - `preview` – locally preview production build
 - `deploy` - deploy to production
-
-### Code Quality
-
-- `typecheck` – checks TypeScript types
-- `lint` – runs ESLint
-- `prettier` – checks files with Prettier
-- `vitest` - runs tests
-- `verify` - runs all available checks
-    - It is recommended to run `verify` before each commit
-- `prettier:write` – formats all files with Prettier
+- `verify` - run all available checks
 
 ## Audio Credits
 
