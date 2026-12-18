@@ -39,21 +39,19 @@ export function parseNotesInput(input: string, checks: InputChecks = {}): Roster
   );
 }
 
-export function randomNoteFromRoster(roster?: Roster<string> | null, previous?: string): string {
+export function randomNoteFromRoster(
+  roster?: Roster<string> | null,
+  previous?: string,
+  random: () => number = Math.random
+): string {
   if (!roster) {
     return '';
   }
-  const alteration = previous && isAltered(previous) ? getAlteration(previous) : randomAlteration();
+  const alteration =
+    previous && isAltered(previous) ? getAlteration(previous) : randomAlteration(random);
   const notes = rosterAsArray(roster, { alteration });
-  return randomNote(notes, previous);
-}
-
-function randomNote(notes: string[], previous?: string): string {
-  const note = notes[randomInt(0, notes.length - 1)];
-  if (previous && isSameNote(note, previous)) {
-    return randomNote(notes, previous);
-  }
-  return note;
+  const candidates = previous ? notes.filter((note) => !isSameNote(note, previous)) : notes;
+  return candidates[randomInt(0, candidates.length - 1, random)];
 }
 
 export function rosterAsArray(

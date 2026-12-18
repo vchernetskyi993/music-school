@@ -55,8 +55,8 @@ export function frequencyHint(frequency: number | null, expectedNote?: string): 
   return diff < 0 ? `${diff}` : `+${diff}`;
 }
 
-export function randomAlteration(): Alteration {
-  return Math.round(Math.random());
+export function randomAlteration(random: () => number = Math.random): Alteration {
+  return Math.round(random());
 }
 
 export function arrayRosterFromRange(

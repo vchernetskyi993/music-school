@@ -8,8 +8,8 @@ export function median(arr: number[]): number {
   return isEven ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle];
 }
 
-export function randomInt(min: number, max: number): number {
-  return Math.floor(Math.random() * (max - min + 1) + min);
+export function randomInt(min: number, max: number, random: () => number = Math.random): number {
+  return Math.floor(random() * (max - min + 1) + min);
 }
 
 export function trimDecimal(n: number): number {

@@ -1,6 +1,7 @@
+import fc from 'fast-check';
 import { expect, test } from 'vitest';
 
-import { parseNotesInput } from './notes';
+import { parseNotesInput, randomNoteFromRoster } from './notes';
 
 test.each([
   ['C#4,Db5', ['C#4', 'Db5']],
@@ -49,4 +50,46 @@ test.each([['E2,F#2'], ['E2,F#2,G3'], ['E2-F2']])('rejects less than 2 intervals
 
 test('counts intervals in both directions', () => {
   expect(parseNotesInput('E2,F#2', { semitones: [2], direction: 'Both' })).toEqual(['E2', 'F#2']);
+});
+
+// Sharps and naturals only, so name equality is pitch equality.
+const pool = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'].flatMap((name) => [
+  `${name}4`,
+  `${name}5`,
+]);
+const rosterWithPrevious = fc
+  .uniqueArray(fc.constantFrom(...pool), { minLength: 2 })
+  .chain((roster) => fc.tuple(fc.constant(roster), fc.constantFrom(...roster)));
+const randomValues = fc.array(fc.double({ min: 0, max: 1, maxExcluded: true, noNaN: true }), {
+  minLength: 1,
+});
+
+/** Replays `values` in a loop, so fast-check controls every draw. */
+function cycle(values: number[]): () => number {
+  let i = 0;
+  return () => values[i++ % values.length];
+}
+
+test('random note is from the roster', () => {
+  fc.assert(
+    fc.property(rosterWithPrevious, randomValues, ([roster, previous], values) => {
+      expect(roster).toContain(randomNoteFromRoster(roster, previous, cycle(values)));
+    })
+  );
+});
+
+test('random note differs from the previous one', () => {
+  fc.assert(
+    fc.property(rosterWithPrevious, randomValues, ([roster, previous], values) => {
+      expect(randomNoteFromRoster(roster, previous, cycle(values))).not.toBe(previous);
+    })
+  );
+});
+
+// Candidates are C4, (C#4|Db4), D4, E4 once the previous note is dropped; 0.4 picks the second.
+test.each([
+  ['Eb4', 'Db4'],
+  ['D#4', 'C#4'],
+])('random note after %s keeps its spelling: %s', (previous, note) => {
+  expect(randomNoteFromRoster([{ from: 'C4', to: 'E4' }], previous, () => 0.4)).toBe(note);
 });
