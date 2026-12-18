@@ -55,7 +55,7 @@ export function CapturedNote({
           {sound}Hz
         </Text>
       )}
-      {!note && <Loader color="blue" type="dots" mx="auto" />}
+      {!note && <Loader color="blue" type="dots" mx="auto" role="status" aria-label="Listening" />}
     </Stack>
   );
 }

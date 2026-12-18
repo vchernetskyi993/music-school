@@ -8,8 +8,20 @@ import {
   frequencyHint,
   IntervalDirection,
   nextNote,
+  noteFromFrequency,
   toInterval,
 } from './music';
+
+test.each([
+  [440, Alteration.None, 'A4'],
+  [446, Alteration.Sharp, 'A4'],
+  [434, Alteration.Flat, 'A4'],
+  [279, Alteration.Sharp, 'C#4'],
+  [275, Alteration.Flat, 'Db4'],
+  [277.18, Alteration.None, 'C#4'],
+])('note from %s Hz with alteration %s is %s', (frequency, alteration, note) => {
+  expect(noteFromFrequency(frequency, alteration)).toBe(note);
+});
 
 test('get next note', () => {
   expect(nextNote('E2')).toBe('F2');
