@@ -28,7 +28,9 @@ export function Task({
   return (
     <Stack gap="md" m="sm">
       <Settings {...settingsConf} />
-      <Group justify="center">{expectation}</Group>
+      <Group justify="center" role="region" aria-label="Prompt">
+        {expectation}
+      </Group>
       <Divider size="md" />
       <CapturedNote setNote={setActual} expectedNote={expectedNote} previousNote={previousNote} />
       {settings.counter && <Counter counter={counter} />}

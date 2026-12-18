@@ -1,5 +1,7 @@
 import { Interval, IntervalType, Range, Note as TonalNote } from 'tonal';
 
+import type { Notation } from '@/hooks/settings';
+
 import { trimDecimal } from './math';
 
 export enum Alteration {
@@ -139,6 +141,10 @@ export function toFixedDo(note: string): string {
     (note, alt) => note.replace(alt, alterationsMapping[alt]),
     result
   );
+}
+
+export function notePrompt(note: string, notation: Notation): string {
+  return notation === 'SPN' ? note : toFixedDo(note);
 }
 
 export function getMidi(note: string): number | null {

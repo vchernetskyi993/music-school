@@ -26,6 +26,8 @@ export function Counter({ counter }: { counter: ICounter }) {
   return (
     <Stack align="center" gap="xs" w="100%">
       <Paper
+        role="group"
+        aria-label="Counter"
         withBorder
         radius="md"
         shadow="xs"
@@ -89,7 +91,7 @@ function Button({
 }) {
   return (
     <StyledTooltip label={label}>
-      <ActionIcon variant="light" size="lg" onClick={onClick}>
+      <ActionIcon variant="light" size="lg" onClick={onClick} aria-label={label}>
         {children}
       </ActionIcon>
     </StyledTooltip>

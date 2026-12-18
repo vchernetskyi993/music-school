@@ -9,6 +9,8 @@ import {
   IntervalDirection,
   nextNote,
   noteFromFrequency,
+  notePrompt,
+  toFixedDo,
   toInterval,
 } from './music';
 
@@ -98,4 +100,19 @@ test.each([
   [440, '', ''],
 ])('frequency hint for %s Hz against %s', (frequency, expected, hint) => {
   expect(frequencyHint(frequency, expected)).toBe(hint);
+});
+
+test.each([
+  ['C4', 'Do4'],
+  ['F#3', 'Fa♯3'],
+  ['Bb2', 'Si♭2'],
+])('%s in Fixed Do is %s', (note, fixedDo) => {
+  expect(toFixedDo(note)).toBe(fixedDo);
+});
+
+test.each([
+  ['C#4', 'SPN', 'C#4'],
+  ['C#4', 'Fixed Do', 'Do♯4'],
+] as const)('prompt for %s in %s is %s', (note, notation, prompt) => {
+  expect(notePrompt(note, notation)).toBe(prompt);
 });
