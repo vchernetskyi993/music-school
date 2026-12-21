@@ -10,11 +10,9 @@ There are dozens of applications that provide visual learning of notes, interval
 
 ## Development
 
-- `dev` – start development server
-- `build` – build production version of the app
-- `preview` – locally preview production build
-- `deploy` - deploy to production
-- `verify` - run all available checks
+Run `npm install`, then `npm run dev` to start the app locally. Other commands are in the `scripts` section of `package.json`.
+
+[AGENTS.md](AGENTS.md) holds the conventions for this repo. They apply to human contributors as well as agents.
 
 ## Audio Credits
 
