@@ -46,31 +46,35 @@ export function randomIntervalFromRoster(
   notesRoster?: Roster<string> | null,
   semitones?: number[] | null,
   previous?: Pair,
-  direction: IntervalDirection = 'Up'
+  direction: IntervalDirection = 'Up',
+  random: () => number = Math.random
 ): Pair {
   if (!notesRoster || !semitones) {
     return emptyInterval;
   }
   const alteration =
-    previous && isAltered(previous.to) ? getAlteration(previous.to) : randomAlteration();
+    previous && isAltered(previous.to) ? getAlteration(previous.to) : randomAlteration(random);
   const notes = noteRosterAsArray(notesRoster, { alteration });
   const intervals = enumerateIntervals(notes, semitones, direction);
   if (intervals.length === 0) {
     return emptyInterval;
   }
-  return randomInterval(intervals, previous);
+  return randomInterval(intervals, random, previous);
 }
 
-function randomInterval(intervals: Pair[], previous?: Pair): Pair {
-  const interval = intervals[randomInt(0, intervals.length - 1)];
-  if (
-    previous &&
-    isSameNote(interval.from, previous.from) &&
-    isSameNote(interval.to, previous.to)
-  ) {
-    return randomInterval(intervals, previous);
-  }
-  return interval;
+function randomInterval(intervals: Pair[], random: () => number, previous?: Pair): Pair {
+  const freshNote = previous
+    ? intervals.filter((interval) => !isSameNote(interval.from, previous.to))
+    : intervals;
+  const freshInterval = previous
+    ? freshNote.filter((interval) => !isSameInterval(interval, previous))
+    : freshNote;
+  const candidates = [freshInterval, freshNote, intervals].find((group) => group.length > 0)!;
+  return candidates[randomInt(0, candidates.length - 1, random)];
+}
+
+function isSameInterval(a: Pair, b: Pair): boolean {
+  return isSameNote(a.from, b.from) && isSameNote(a.to, b.to);
 }
 
 function rosterAsArray(roster: Roster<number>): number[] {

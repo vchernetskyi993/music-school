@@ -118,3 +118,16 @@ test('repeats the previous interval rather than start on the note just sung', ()
   );
   expect(next).toEqual({ from: 'E2', to: 'B2' });
 });
+
+// Only C4 starts an interval (E4 -> G4 is 3 semitones), and the previous one, from before a
+// direction change, ended on C4.
+test('starts on the note just sung when every interval starts there', () => {
+  const next = randomIntervalFromRoster(
+    ['C4', 'E4', 'G4'],
+    [4, 7],
+    { from: 'E4', to: 'C4' },
+    'Up',
+    () => 0
+  );
+  expect(next).toEqual({ from: 'C4', to: 'E4' });
+});
