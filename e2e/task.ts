@@ -5,9 +5,13 @@ export function prompt(page: Page) {
   return page.getByRole('region', { name: 'Prompt' }).getByRole('heading');
 }
 
+/** The number of answers shown in the counter. */
+export function countTotal(page: Page) {
+  return page.getByRole('group', { name: 'Counter' }).getByRole('heading');
+}
+
 export async function expectCount(page: Page, count: number) {
-  const total = page.getByRole('group', { name: 'Counter' }).getByRole('heading');
-  await expect(total).toHaveText(String(count));
+  await expect(countTotal(page)).toHaveText(String(count));
 }
 
 /** The counter starts paused; the seeded `counter: true` only shows it. */

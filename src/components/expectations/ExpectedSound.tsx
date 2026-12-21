@@ -26,10 +26,10 @@ export function ExpectedSound({
     }
   }, [note]);
   return player.loaded ? (
-    <ActionIcon variant="light" size="xl" onClick={play} disabled={paused}>
+    <ActionIcon variant="light" size="xl" onClick={play} disabled={paused} aria-label="Play note">
       <IconPlayerPlay />
     </ActionIcon>
   ) : (
-    <Loader />
+    <Loader role="status" aria-label="Loading sound" />
   );
 }

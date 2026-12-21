@@ -2,7 +2,7 @@ import { Box } from '@mantine/core';
 import { useEffect, useId, useRef } from 'react';
 import { Clef, EasyScore, Factory, type Stave, type StaveNote } from 'vexflow';
 
-import { getMidi } from '@/utils/music';
+import { clefForNote, type StaffClef } from '@/utils/music';
 
 const staveWidth = 100;
 const initialRendererHeight = 200;
@@ -11,10 +11,6 @@ const notationStyle = {
   fillStyle: notationColor,
   strokeStyle: notationColor,
 };
-const middleCMidi = 60;
-
-type StaffClef = 'bass' | 'treble';
-
 type VerticalBounds = {
   getH: () => number;
   getY: () => number;
@@ -118,12 +114,4 @@ function cropSvgToNotation(element: HTMLDivElement, stave: Stave, note: StaveNot
   svg.setAttribute('viewBox', `0 ${top} ${width} ${height}`);
   svg.setAttribute('width', String(width));
   svg.setAttribute('height', String(height));
-}
-
-function clefForNote(note: string): StaffClef {
-  const midi = getMidi(note);
-  if (midi === null) {
-    throw Error(`Invalid note '${note}'`);
-  }
-  return midi < middleCMidi ? 'bass' : 'treble';
 }

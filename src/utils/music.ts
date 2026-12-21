@@ -151,6 +151,19 @@ export function getMidi(note: string): number | null {
   return TonalNote.get(note).midi;
 }
 
+const middleCMidi = 60;
+
+export type StaffClef = 'bass' | 'treble';
+
+/** Notes below middle C go on the bass clef, the rest on the treble clef. */
+export function clefForNote(note: string): StaffClef {
+  const midi = getMidi(note);
+  if (midi === null) {
+    throw Error(`Invalid note '${note}'`);
+  }
+  return midi < middleCMidi ? 'bass' : 'treble';
+}
+
 export function getFrequency(note: string): number | null {
   return TonalNote.get(note).freq;
 }

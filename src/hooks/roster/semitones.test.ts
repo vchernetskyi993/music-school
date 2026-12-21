@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { expect, test } from 'vitest';
 
-import { parseSemitonesInput } from './semitones';
+import { parseSemitonesInput, randomIntervalFromRoster } from './semitones';
 
 test('rejects any element that is not an integer', () => {
   const junk = fc.string().filter((s) => !/^\s*\d+\s*$/.test(s) && !/[,-]/.test(s));
@@ -50,4 +50,71 @@ test.each([['a-1'], ['5,b,3']])('rejects non-number semitones', (roster) => {
 
 test('rejects negative semitones', () => {
   expect(parseSemitonesInput('5,-4,3')).toBe('Only positive semitones are supported!');
+});
+
+// One octave of sharps and naturals, so name equality is pitch equality.
+const octave = ['C4', 'C#4', 'D4', 'D#4', 'E4', 'F4', 'F#4', 'G4', 'G#4', 'A4', 'A#4', 'B4'];
+const allSemitones = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const rosterWithPrevious = fc
+  .uniqueArray(fc.constantFrom(...octave), { minLength: 3 })
+  .chain((roster) =>
+    fc.tuple(
+      fc.constant(roster),
+      fc
+        .uniqueArray(fc.constantFrom(...roster), { minLength: 2, maxLength: 2 })
+        .map(([from, to]) => ({ from, to }))
+    )
+  );
+const direction = fc.constantFrom('Up' as const, 'Down' as const, 'Both' as const);
+const randomValues = fc.array(fc.double({ min: 0, max: 1, maxExcluded: true, noNaN: true }), {
+  minLength: 1,
+});
+
+/** Replays `values` in a loop, so fast-check controls every draw. */
+function cycle(values: number[]): () => number {
+  let i = 0;
+  return () => values[i++ % values.length];
+}
+
+test('next interval never starts on the last note of the previous one', () => {
+  fc.assert(
+    fc.property(
+      rosterWithPrevious,
+      direction,
+      randomValues,
+      ([roster, previous], direction, values) => {
+        const next = randomIntervalFromRoster(
+          roster,
+          allSemitones,
+          previous,
+          direction,
+          cycle(values)
+        );
+        expect(roster).toContain(next.from);
+        expect(next.from).not.toBe(previous.to);
+      }
+    )
+  );
+});
+
+test('next interval does not start on the note just sung', () => {
+  const next = randomIntervalFromRoster(
+    ['C4', 'F#4', 'F4'],
+    allSemitones,
+    { from: 'F#4', to: 'C4' },
+    'Up',
+    () => 0
+  );
+  expect(next).toEqual({ from: 'F4', to: 'F#4' });
+});
+
+test('repeats the previous interval rather than start on the note just sung', () => {
+  const next = randomIntervalFromRoster(
+    ['E2', 'B2', 'F#3'],
+    [7],
+    { from: 'E2', to: 'B2' },
+    'Up',
+    () => 0.9
+  );
+  expect(next).toEqual({ from: 'E2', to: 'B2' });
 });

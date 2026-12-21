@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import {
   Alteration,
   captureAlteration,
+  clefForNote,
   enumerateIntervals,
   frequencyDiff,
   frequencyHint,
@@ -115,4 +116,11 @@ test.each([
   ['C#4', 'Fixed Do', 'Do♯4'],
 ] as const)('prompt for %s in %s is %s', (note, notation, prompt) => {
   expect(notePrompt(note, notation)).toBe(prompt);
+});
+
+test.each([
+  ['B3', 'bass'],
+  ['C4', 'treble'],
+])('%s is written on the %s clef', (note, clef) => {
+  expect(clefForNote(note)).toBe(clef);
 });
