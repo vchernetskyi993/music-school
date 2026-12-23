@@ -7,6 +7,9 @@ import {
   enumerateIntervals,
   frequencyDiff,
   frequencyHint,
+  advanceInterval,
+  intervalPrompt,
+  IntervalState,
   IntervalDirection,
   nextNote,
   noteFromFrequency,
@@ -123,4 +126,38 @@ test.each([
   ['C4', 'treble'],
 ])('%s is written on the %s clef', (note, clef) => {
   expect(clefForNote(note)).toBe(clef);
+});
+
+test.each([
+  [{ from: 'C4', to: 'E4' }, IntervalState.From, 'SPN', 'C4 +M3 (1)'],
+  [{ from: 'C4', to: 'E4' }, IntervalState.To, 'SPN', 'C4 +M3 (2)'],
+  [{ from: 'E4', to: 'C4' }, IntervalState.From, 'SPN', 'E4 −M3 (1)'],
+  [{ from: 'F#3', to: 'A3' }, IntervalState.From, 'Fixed Do', 'Fa♯3 +m3 (1)'],
+] as const)('interval prompt for %j, %i, %s', (pair, state, notation, expected) => {
+  expect(intervalPrompt(pair, state, notation)).toBe(expected);
+});
+
+const majorThird = { from: 'C4', to: 'E4' };
+
+test('interval moves to the second step when the start note is captured', () => {
+  expect(advanceInterval(IntervalState.From, majorThird, 'C4')).toEqual({
+    state: IntervalState.To,
+    completed: false,
+  });
+});
+
+test('interval completes when the end note is captured on the second step', () => {
+  expect(advanceInterval(IntervalState.To, majorThird, 'E4')).toEqual({
+    state: IntervalState.From,
+    completed: true,
+  });
+});
+
+test.each([
+  [IntervalState.From, 'E4'],
+  [IntervalState.From, 'D4'],
+  [IntervalState.To, 'C4'],
+  [IntervalState.To, ''],
+])('interval ignores a note other than the expected one (step %i, %s)', (state, actual) => {
+  expect(advanceInterval(state, majorThird, actual)).toEqual({ state, completed: false });
 });

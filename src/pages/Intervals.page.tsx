@@ -9,7 +9,7 @@ import {
   useIntervalDirection,
   useSemitoneRoster,
 } from '@/hooks/roster/semitones';
-import { IntervalState } from '@/utils/music';
+import { advanceInterval, IntervalState } from '@/utils/music';
 
 export function Intervals() {
   const roster = useNoteRoster();
@@ -31,13 +31,13 @@ export function Intervals() {
 
   useEffect(refresh, [roster, semitones, direction]);
   useEffect(() => {
-    if (state === IntervalState.From && interval.from === actual) {
-      setState(IntervalState.To);
-      setPreviousNote(interval.from);
-    }
-    if (state === IntervalState.To && interval.to === actual) {
+    const step = advanceInterval(state, interval, actual);
+    if (step.completed) {
       counter.increment();
       refresh();
+    } else if (step.state !== state) {
+      setState(step.state);
+      setPreviousNote(interval.from);
     }
   }, [actual, interval]);
   return (

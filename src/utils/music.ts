@@ -147,6 +147,29 @@ export function notePrompt(note: string, notation: Notation): string {
   return notation === 'SPN' ? note : toFixedDo(note);
 }
 
+/** The interval prompt, e.g. `C4 +M3 (1)`: start note, interval and the step being asked. */
+export function intervalPrompt(pair: Pair, state: IntervalState, notation: Notation): string {
+  const note = notePrompt(pair.from, notation);
+  const interval = toInterval(pair);
+  const index = state === IntervalState.From ? 1 : 2;
+  return note && interval ? `${note} ${interval} (${index})` : '';
+}
+
+/** Moves the task on when the captured note is the expected one for the current step. */
+export function advanceInterval(
+  state: IntervalState,
+  pair: Pair,
+  actual: string
+): { state: IntervalState; completed: boolean } {
+  if (state === IntervalState.From && pair.from === actual) {
+    return { state: IntervalState.To, completed: false };
+  }
+  if (state === IntervalState.To && pair.to === actual) {
+    return { state: IntervalState.From, completed: true };
+  }
+  return { state, completed: false };
+}
+
 export function getMidi(note: string): number | null {
   return TonalNote.get(note).midi;
 }
